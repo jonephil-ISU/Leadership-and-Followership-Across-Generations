@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leadership and Followership Across Generations</title>
+<style>
+  :root {
+    --navy: #12355B;
+    --terracotta: #C15B34;
+    --light-tan: #F7F4F0;
+    --light-blue: #EAF0F6;
+    --text: #2b2b2b;
+    --muted: #5a6472;
+    --green: #2E7D4F;
+    --red: #B3261E;
+    --border: #d8d2c8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--text);
+    background: #fff;
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+  }
+  .wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 20px 20px 60px;
+  }
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .topbar h1 {
+    font-size: 1.15rem;
+    margin: 0;
+  }
+  .progress {
+    font-size: 0.85rem;
+    background: rgba(255,255,255,0.15);
+    padding: 4px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+  h2 {
+    color: var(--navy);
+    border-bottom: 3px solid var(--terracotta);
+    padding-bottom: 6px;
+    margin-top: 0;
+  }
+  h3 { color: var(--navy); margin-bottom: 6px; }
+  .card {
+    background: var(--light-tan);
+    border-left: 5px solid var(--terracotta);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+  .card.blue {
+    background: var(--light-blue);
+    border-left-color: var(--navy);
+  }
+  .scenario-box {
+    background: #fff;
+    border: 2px solid var(--navy);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+  .opt-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 8px 0;
+    font-size: 0.98rem;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    font-family: inherit;
+    color: var(--text);
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--terracotta); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-btn.correct { border-color: var(--green); background: #eaf7ee; }
+  .opt-btn.wrong { border-color: var(--red); background: #fbeceb; }
+  .feedback {
+    margin-top: 10px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.right { background: #eaf7ee; border-left: 4px solid var(--green); color: #1c5233; }
+  .feedback.wrong { background: #fbeceb; border-left: 4px solid var(--red); color: #7a1f19; }
+  .btn {
+    background: var(--terracotta);
+    color: #fff;
+    border: none;
+    padding: 11px 24px;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 14px;
+  }
+  .btn:hover { background: #a54a29; }
+  .btn:disabled { background: #ccc; cursor: not-allowed; }
+  .btn.secondary {
+    background: #fff;
+    color: var(--navy);
+    border: 2px solid var(--navy);
+  }
+  .btn.secondary:hover { background: var(--light-blue); }
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+  }
+  select, textarea, input[type=text] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.98rem;
+    margin-top: 6px;
+    margin-bottom: 14px;
+  }
+  textarea { min-height: 100px; resize: vertical; }
+  label { font-weight: 600; color: var(--navy); display: block; margin-top: 12px; }
+  .locked-msg {
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-style: italic;
+    margin-top: 10px;
+  }
+  .gen-tag {
+    display: inline-block;
+    background: var(--terracotta);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .convergence-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  @media (max-width: 600px) { .convergence-grid { grid-template-columns: 1fr; } }
+  .conv-item {
+    background: #fff;
+    border: 2px solid var(--navy);
+    border-radius: 8px;
+    padding: 12px 14px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .conv-item small {
+    display: block;
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  @media print {
+    .topbar, .btn, .no-print { display: none !important; }
+    .page { display: none !important; }
+    #printSheet { display: block !important; }
+  }
+  #printSheet { display: none; }
+  #printSheet h2 { margin-top: 24px; }
+  .final-name-row { margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Leadership and Followership Across Generations</h1>
+  <div class="progress" id="progressTag">Page 1 of 6</div>
+</div>
+
+<div class="wrap">
+
+<!-- PAGE 1: TEASER -->
+<div class="page active" id="page1">
+  <h2>Five Generations, One Workplace</h2>
+  <p>For the first time in workplace history, five generations share the same physical space, sometimes the same shift. Gen Z, Millennials, Gen X, and Boomers all bring different expectations for autonomy, feedback, and respect. What motivates one generation can completely disengage another.</p>
+  <p>This activity focuses on three of those generations, <strong>Gen X, Millennials, and Gen Z</strong>, since they make up the majority of the workforce you're entering right now.</p>
+
+  <div class="card">
+    <h3>The Lone Nut</h3>
+    <p>Picture a guy dancing alone on a hill at a festival. Shirtless, flailing, completely absurd. Alone, he's just a lone nut. But when a second person runs up and joins him, everything changes. That first follower is what turns a strange individual into an actual leader with a movement.</p>
+    <p>Leadership gets all the glory. But research says the real engine of change is <strong>courageous followership</strong>, someone willing to publicly back an idea and take on real risk to do it. And that willingness looks different depending on which generation someone belongs to.</p>
+  </div>
+
+  <p>In this activity, you'll test what you know about leadership approaches, followership styles, and how both shift across generational lines. At the end, you'll build the material you'll use for your Solo Final Video or in-class discussion, depending on your section.</p>
+
+  <div class="nav-row">
+    <span></span>
+    <button class="btn" onclick="goTo(2)">Begin</button>
+  </div>
+</div>
+
+<!-- PAGE 2: LEADERSHIP DIAGNOSTIC -->
+<div class="page" id="page2">
+  <h2>Leadership Diagnostic</h2>
+  <p>Each scenario below shows a leader working across a generational gap. Read closely and think about what's actually happening, then answer the question. Get all three right to move on.</p>
+  <div id="ldMini" class="progress" style="background:var(--light-blue); color:var(--navy); display:inline-block; margin-bottom: 10px;">Scenario 1 of 3</div>
+  <div id="ldContainer"></div>
+  <div class="nav-row">
+    <button class="btn secondary" onclick="goTo(1)">Back</button>
+    <button class="btn" id="ldNextPage" onclick="goTo(3)" disabled>Next: Followership Diagnostic</button>
+  </div>
+</div>
+
+<!-- PAGE 3: FOLLOWERSHIP DIAGNOSTIC -->
+<div class="page" id="page3">
+  <h2>Followership Diagnostic</h2>
+  <p>Each scenario below shows a follower reacting to a leader's call, from a specific generation's point of view. Read closely and think about what's really going on, then answer the question. Get all three right to move on.</p>
+  <div id="fdMini" class="progress" style="background:var(--light-blue); color:var(--navy); display:inline-block; margin-bottom: 10px;">Scenario 1 of 3</div>
+  <div id="fdContainer"></div>
+  <div class="nav-row">
+    <button class="btn secondary" onclick="goTo(2)">Back</button>
+    <button class="btn" id="fdNextPage" onclick="goTo(4)" disabled>Next: Convergence</button>
+  </div>
+</div>
+
+<!-- PAGE 4: CONVERGENCE BUILDER -->
+<div class="page" id="page4">
+  <h2>Where the Models Converge</h2>
+  <p>Look at these four ideas side by side:</p>
+  <div class="convergence-grid">
+    <div class="conv-item">Chaleff's Partner<small>High support, high challenge</small></div>
+    <div class="conv-item">Adair's Disciple<small>High satisfaction, high productivity</small></div>
+    <div class="conv-item">Upwardly Mobile<small>Devoted to the work as a career</small></div>
+    <div class="conv-item">The First Follower<small>Publicly backs the leader, takes on real risk</small></div>
+  </div>
+  <div class="card blue">
+    <p>These aren't four separate ideas. They're four different lenses on the same person: someone who is fully invested, not passive, and willing to both support and challenge because they see themselves as a stakeholder, not a bystander.</p>
+  </div>
+
+  <label for="convBossGen">Pick a generation for your boss in this scenario</label>
+  <select id="convBossGen" onchange="updateConvText()">
+    <option value="">Select a generation...</option>
+    <option value="genx">Gen X</option>
+    <option value="millennial">Millennial</option>
+    <option value="genz">Gen Z</option>
+  </select>
+
+  <label for="convSelfGen">Now pick your own generation</label>
+  <select id="convSelfGen" onchange="updateConvText()">
+    <option value="">Select a generation...</option>
+    <option value="genx">Gen X</option>
+    <option value="millennial">Millennial</option>
+    <option value="genz">Gen Z</option>
+  </select>
+  <p style="font-size:0.85rem; color:var(--muted); margin-top:-8px;">These don't have to be different generations. Pick whatever combination you want to think through.</p>
+
+  <label for="convQ1">Looking at these four side by side, Partner, Disciple, Upwardly Mobile, the first follower, describe the kind of follower you want to become. What would that actually look like day to day, in how you show up, speak up, and follow through?</label>
+  <textarea id="convQ1" placeholder="Type your response here..."></textarea>
+
+  <div id="convQ2Label" style="font-weight:600; color:var(--navy); margin-top:12px;">Select both generations above to answer this question.</div>
+  <textarea id="convQ2" placeholder="Type your response here..."></textarea>
+
+  <div class="nav-row">
+    <button class="btn secondary" onclick="goTo(3)">Back</button>
+    <button class="btn" onclick="goTo(5)">Next: Field Scenario</button>
+  </div>
+</div>
+
+<!-- PAGE 5: FIELD SCENARIO -->
+<div class="page" id="page5">
+  <h2>Field Scenario</h2>
+  <div class="card">
+    <p>This page is your Canvas submission and your source material for wrapping up the week, whether that's a Panopto video or an in-class discussion. Fill it out completely.</p>
+  </div>
+
+  <label for="majorSelect">Your program</label>
+  <select id="majorSelect" onchange="updateScenario()"></select>
+
+  <label for="genSelect">Leader's generation in the scenario</label>
+  <select id="genSelect" onchange="updateScenario()">
+    <option value="">Select a generation...</option>
+    <option value="genx">Gen X</option>
+    <option value="millennial">Millennial</option>
+    <option value="genz">Gen Z</option>
+  </select>
+
+  <label for="selfGenSelect">Your generation</label>
+  <select id="selfGenSelect">
+    <option value="">Select a generation...</option>
+    <option value="genx">Gen X</option>
+    <option value="millennial">Millennial</option>
+    <option value="genz">Gen Z</option>
+  </select>
+
+  <div id="scenarioOut"></div>
+
+  <div id="scenarioFields" style="display:none;">
+    <label for="leaderThoughts">What do you think is really driving this leader's approach here, and how do you think it's landing with the people they lead?</label>
+    <textarea id="leaderThoughts" placeholder="Type your response here..."></textarea>
+
+    <label for="followerResponse">If you were the one in this situation, what would you actually do? What would you be risking or protecting by handling it that way?</label>
+    <textarea id="followerResponse" placeholder="Type your response here..."></textarea>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn secondary" onclick="goTo(4)">Back</button>
+    <button class="btn" onclick="goTo(6)">Next: Video Prep</button>
+  </div>
+</div>
+
+<!-- PAGE 6: VIDEO PREP AND DOWNLOAD -->
+<div class="page" id="page6">
+  <h2>Video Prep and Download</h2>
+  <p id="page6Intro">These prompts structure your talking points. Answer them here, then download your PDF.</p>
+
+  <label for="formatSelect">Your section format</label>
+  <select id="formatSelect" onchange="updateFormatText()">
+    <option value="">Select your section...</option>
+    <option value="online">Online (Panopto Video)</option>
+    <option value="inperson">In-Person (In-Class Discussion)</option>
+  </select>
+  <p id="formatNote" style="font-size:0.85rem; color:var(--muted); margin-top:-8px;">Select your section so these prompts and your PDF reflect the right wrap-up format.</p>
+
+  <div class="card blue">
+    <h3>Your Field Scenario Answers</h3>
+    <p><strong>What's really driving this leader:</strong></p>
+    <p id="refLeaderThoughts" style="white-space: pre-wrap;"><em>Nothing written yet on Page 5.</em></p>
+    <p><strong>What I'd actually do:</strong></p>
+    <p id="refFollowerResponse" style="white-space: pre-wrap;"><em>Nothing written yet on Page 5.</em></p>
+  </div>
+
+  <label for="prepQ1">Summarize the field scenario you built on the last page, and the generational dynamic at the center of it.</label>
+  <textarea id="prepQ1" placeholder="Type your response here..."></textarea>
+
+  <label for="prepQ2">Explain your reasoning: why do you think the leader in your scenario is acting the way they are, and why would you respond the way you said you would?</label>
+  <textarea id="prepQ2" placeholder="Type your response here..."></textarea>
+
+  <label for="prepQ3">Connect this back to the convergence idea from earlier, Partner, Disciple, Upwardly Mobile, first follower. Does your response fit that profile? Why or why not?</label>
+  <textarea id="prepQ3" placeholder="Type your response here..."></textarea>
+
+  <div class="final-name-row">
+    <label for="studentName">Your name</label>
+    <input type="text" id="studentName" placeholder="First and last name">
+  </div>
+
+  <div class="nav-row">
+    <button class="btn secondary" onclick="goTo(5)">Back</button>
+    <button class="btn" onclick="downloadPDF()">Download PDF</button>
+  </div>
+</div>
+
+<!-- PRINT SHEET (hidden except when printing) -->
+<div id="printSheet">
+  <h1 id="printName"></h1>
+  <p id="printFormat" style="font-weight:600; color:var(--navy);"></p>
+  <h2>Field Scenario</h2>
+  <p id="printMajorGen"></p>
+  <p id="printSelfGen"></p>
+  <p id="printScenario"></p>
+  <p><strong>What's really driving this leader:</strong> <span id="printLeaderThoughts"></span></p>
+  <p><strong>What I'd actually do:</strong> <span id="printFollowerResponse"></span></p>
+  <h2>Convergence Reflection</h2>
+  <p><strong>Boss's generation:</strong> <span id="printConvBossGen"></span> &nbsp; <strong>My generation:</strong> <span id="printConvSelfGen"></span></p>
+  <p><strong>The follower I want to become:</strong> <span id="printConv1"></span></p>
+  <p><strong>How I'd show up for this boss:</strong> <span id="printConv2"></span></p>
+  <h2>Video Prep Notes</h2>
+  <p><strong>Scenario and generational dynamic:</strong> <span id="printPrep1"></span></p>
+  <p><strong>My reasoning on the leader and my response:</strong> <span id="printPrep2"></span></p>
+  <p><strong>Connection to the convergence idea:</strong> <span id="printPrep3"></span></p>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+/* ============ NAVIGATION ============ */
+function goTo(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page' + n).classList.add('active');
+  document.getElementById('progressTag').textContent = 'Page ' + n + ' of 6';
+  if (n === 6) refreshPage6Reference();
+  window.scrollTo(0, 0);
+}
+
+function refreshPage6Reference() {
+  const lt = document.getElementById('leaderThoughts').value.trim();
+  const fr = document.getElementById('followerResponse').value.trim();
+  document.getElementById('refLeaderThoughts').innerHTML = lt ? lt.replace(/</g, '&lt;') : '<em>Nothing written yet on Page 5.</em>';
+  document.getElementById('refFollowerResponse').innerHTML = fr ? fr.replace(/</g, '&lt;') : '<em>Nothing written yet on Page 5.</em>';
+}
+
+/* ============ PAGE 6: FORMAT SELECTOR ============ */
+function updateFormatText() {
+  const format = document.getElementById('formatSelect').value;
+  const intro = document.getElementById('page6Intro');
+  const note = document.getElementById('formatNote');
+  if (format === 'online') {
+    intro.textContent = 'These prompts structure your Panopto talking points for the Solo Final Video. Answer them here, then download your PDF.';
+    note.textContent = 'Online section: record your Solo Final Video in Panopto using these notes, then submit your downloaded PDF alongside it.';
+  } else if (format === 'inperson') {
+    intro.textContent = 'These prompts structure your talking points for your in-class discussion with your instructor. Answer them here, then download your PDF.';
+    note.textContent = 'In-Person section: bring your downloaded PDF to class and be ready to talk through it with your instructor.';
+  } else {
+    intro.textContent = 'These prompts structure your talking points. Answer them here, then download your PDF.';
+    note.textContent = 'Select your section so these prompts and your PDF reflect the right wrap-up format.';
+  }
+}
+
+/* ============ SHUFFLE HELPER ============ */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ============ PAGE 2: LEADERSHIP DIAGNOSTIC ============ */
+const ldScenarios = [
+  {
+    tag: "Millennial Supervisor",
+    text: "A Millennial supervisor manages two very different employees: a brand-new Gen Z hire who needs step-by-step direction, and a longtime Gen X technician who bristles at being told how to do a job she's done for fifteen years. The supervisor gives the Gen Z hire detailed, hands-on guidance while handing the Gen X technician full autonomy over the same type of task.",
+    question: "What's the real reason this approach is working with both employees?",
+    options: [
+      { text: "She's adjusting how much direction she gives based on what each employee actually needs.", correct: true, feedback: "Right. She's not using one style for everyone, she's reading what each person needs and adjusting. That's the core idea behind situational leadership." },
+      { text: "She's treating both employees exactly the same, which builds fairness.", correct: false, feedback: "Not quite. She's actually doing the opposite, she's treating them differently on purpose, because sameness isn't what either of them needs right now." },
+      { text: "Her natural personality is winning both of them over.", correct: false, feedback: "Not quite. This isn't about a fixed personal trait, it's about a deliberate choice she's making differently with each person." },
+      { text: "She's rewarding both employees equally for good performance.", correct: false, feedback: "Not quite. Nothing here is about rewards or incentives, it's about how much guidance versus freedom each person is given." }
+    ]
+  },
+  {
+    tag: "Gen X Team Lead",
+    text: "A Gen X team lead doesn't manage anyone officially. But every meeting, he's the one who restates the goal when the group drifts, makes sure the new Gen Z hire's questions get answered, and keeps a shared tracker so nobody is left out of the loop. Nobody handed him this job, he just does it.",
+    question: "Why do people naturally treat him like a leader even though he has no title?",
+    options: [
+      { text: "He consistently does the things a leader needs to do, keeping the group on track and everyone informed, regardless of title.", correct: true, feedback: "Right. Leadership here isn't about a title or a personality, it's about the actual function he's performing for the group." },
+      { text: "He's naturally more likeable than everyone else.", correct: false, feedback: "Not quite. Nothing here describes his personality, only specific things he does in every meeting." },
+      { text: "He was the first person hired on the team.", correct: false, feedback: "Not quite. Seniority isn't mentioned or what's driving this, his consistent actions are." },
+      { text: "Management quietly gave him informal authority.", correct: false, feedback: "Not quite. The scenario says nobody handed him this job. It's his behavior, not a hidden appointment." }
+    ]
+  },
+  {
+    tag: "Millennial Manager",
+    text: "A Millennial manager has built a tight-knit group of three employees she checks in with daily, shares early information with, and asks for input before finalizing decisions. Meanwhile, two Gen X employees on the same team get formal task assignments and little else. Both groups get their work done, but only one group feels like insiders.",
+    question: "Why might those two Gen X employees start to disengage over time, even if their output stays the same?",
+    options: [
+      { text: "They're getting less trust, information, and input than their coworkers, even though their work is just as good.", correct: true, feedback: "Right. This is the in-group/out-group dynamic: unequal relationship quality wears on people even when their performance doesn't change." },
+      { text: "They're being paid less than the other three employees.", correct: false, feedback: "Not quite. Pay isn't mentioned. The gap here is about trust and closeness, not compensation." },
+      { text: "They dislike their manager's personality.", correct: false, feedback: "Not quite. Nothing suggests a personality conflict, just an unequal relationship." },
+      { text: "They haven't been at the company long enough to prove themselves.", correct: false, feedback: "Not quite. Tenure isn't mentioned as the issue, the unequal treatment is happening regardless of how long they've been there." }
+    ]
+  }
+];
+let ldIndex = 0;
+let ldCorrectCount = 0;
+
+function renderLD() {
+  const s = ldScenarios[ldIndex];
+  const container = document.getElementById('ldContainer');
+  document.getElementById('ldMini').textContent = 'Scenario ' + (ldIndex + 1) + ' of ' + ldScenarios.length;
+  const opts = shuffle(s.options);
+  let html = '<div class="scenario-box"><span class="gen-tag">' + s.tag + '</span><p>' + s.text + '</p><p style="font-weight:600; color:var(--navy);">' + s.question + '</p><div id="ldOpts"></div><div class="feedback" id="ldFeedback"></div></div>';
+  container.innerHTML = html;
+  const optsDiv = document.getElementById('ldOpts');
+  opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = o.text;
+    btn.onclick = () => answerLD(o, opts);
+    optsDiv.appendChild(btn);
+  });
+}
+
+function answerLD(chosen, opts) {
+  const buttons = document.querySelectorAll('#ldOpts .opt-btn');
+  buttons.forEach(b => b.disabled = true);
+  const fb = document.getElementById('ldFeedback');
+  const idx = opts.findIndex(o => o.text === chosen.text);
+  buttons[idx].classList.add(chosen.correct ? 'correct' : 'wrong');
+  fb.textContent = chosen.feedback;
+  fb.className = 'feedback show ' + (chosen.correct ? 'right' : 'wrong');
+  if (chosen.correct) {
+    ldCorrectCount++;
+    const contBtn = document.createElement('button');
+    contBtn.className = 'btn';
+    contBtn.textContent = (ldIndex < ldScenarios.length - 1) ? 'Continue' : 'Finish';
+    contBtn.onclick = () => {
+      if (ldIndex < ldScenarios.length - 1) {
+        ldIndex++;
+        renderLD();
+      } else {
+        document.getElementById('ldNextPage').disabled = false;
+        document.getElementById('ldContainer').innerHTML = '<div class="card"><h3>All three complete.</h3><p>Great work. Move on to the Followership Diagnostic.</p></div>';
+      }
+    };
+    fb.parentNode.insertBefore(contBtn, fb.nextSibling);
+  } else {
+    const retryBtn = document.createElement('button');
+    retryBtn.className = 'btn secondary';
+    retryBtn.textContent = 'Try Again';
+    retryBtn.onclick = () => {
+      buttons.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); });
+      fb.className = 'feedback';
+      retryBtn.remove();
+    };
+    fb.parentNode.insertBefore(retryBtn, fb.nextSibling);
+  }
+}
+renderLD();
+
+/* ============ PAGE 3: FOLLOWERSHIP DIAGNOSTIC ============ */
+const fdScenarios = [
+  {
+    tag: "Gen X Machinist",
+    text: "A Gen X machinist thinks the new safety protocol her Boomer-era manager rolled out is inefficient and says so in every meeting, loudly and often. But when asked to help pilot a revised version of the protocol, she says that's not her job and walks away.",
+    question: "What's actually missing from how she's pushing back?",
+    options: [
+      { text: "She criticizes but never offers to help fix the problem herself.", correct: true, feedback: "Right. She's got plenty of challenge, but no support to go with it. Speaking up without investing in a solution leaves the real work undone." },
+      { text: "She's not being respectful enough when she disagrees.", correct: false, feedback: "Not quite. The scenario doesn't say she's disrespectful, just loud and frequent. The issue is what she refuses to do afterward, not her tone." },
+      { text: "She should stop raising concerns altogether.", correct: false, feedback: "Not quite. Raising real concerns is valuable. The problem isn't that she speaks up, it's that she won't help build the fix." },
+      { text: "She needs to take the issue to someone above her manager.", correct: false, feedback: "Not quite. Nothing here suggests going over her manager's head would help, the gap is her unwillingness to engage, not who she's talking to." }
+    ]
+  },
+  {
+    tag: "Millennial Paralegal",
+    text: "A Millennial paralegal is told by her supervising attorney to bill client hours in a way that feels inflated to her. She has doubts, but she processes the billing exactly as instructed without raising the issue, because she trusts that questioning the attorney isn't her place.",
+    question: "What's the real risk in how she's handling this?",
+    options: [
+      { text: "By staying silent about a real concern, she's letting a bad decision go unquestioned.", correct: true, feedback: "Right. Full support with zero challenge means nobody catches a mistake before it becomes a real problem, for the client or for her." },
+      { text: "She might get in trouble for working too slowly.", correct: false, feedback: "Not quite. Speed isn't the issue here. The risk is that a decision she privately doubts is happening unchecked." },
+      { text: "She's being too collaborative with her supervisor.", correct: false, feedback: "Not quite. She isn't actually collaborating, she's complying silently, which is the opposite of raising the issue together." },
+      { text: "She doesn't have enough legal training to know better.", correct: false, feedback: "Not quite. The scenario says she has doubts, meaning she does recognize the issue. She's choosing not to voice it." }
+    ]
+  },
+  {
+    tag: "Millennial Nurse",
+    text: "A Millennial nurse notices her charge nurse making a call she thinks could hurt patient care. Instead of staying silent or complaining to coworkers, she pulls the charge nurse aside privately, lays out her concern clearly, and then fully supports whatever revised plan they land on together.",
+    question: "What makes her response different from just complaining or staying quiet?",
+    options: [
+      { text: "She raised the concern directly and stayed invested in the outcome instead of just criticizing or complying.", correct: true, feedback: "Right. She challenged and supported at the same time, which is exactly what the first follower in the Lone Nut video does: takes a real risk to speak up, then commits fully to what comes next." },
+      { text: "She waited until after her shift to bring it up.", correct: false, feedback: "Not quite. Timing isn't what matters here, it's that she went directly to the person and stayed engaged in fixing it." },
+      { text: "She got a coworker to back her up first.", correct: false, feedback: "Not quite. The scenario describes her acting on her own, not building a coalition first." },
+      { text: "She documented everything before saying anything.", correct: false, feedback: "Not quite. Documentation isn't mentioned. What stands out is the direct conversation and her follow-through." }
+    ]
+  }
+];
+let fdIndex = 0;
+
+function renderFD() {
+  const s = fdScenarios[fdIndex];
+  const container = document.getElementById('fdContainer');
+  document.getElementById('fdMini').textContent = 'Scenario ' + (fdIndex + 1) + ' of ' + fdScenarios.length;
+  const opts = shuffle(s.options);
+  container.innerHTML = '<div class="scenario-box"><span class="gen-tag">' + s.tag + '</span><p>' + s.text + '</p><p style="font-weight:600; color:var(--navy);">' + s.question + '</p><div id="fdOpts"></div><div class="feedback" id="fdFeedback"></div></div>';
+  const optsDiv = document.getElementById('fdOpts');
+  opts.forEach(o => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = o.text;
+    btn.onclick = () => answerFD(o, opts);
+    optsDiv.appendChild(btn);
+  });
+}
+
+function answerFD(chosen, opts) {
+  const buttons = document.querySelectorAll('#fdOpts .opt-btn');
+  buttons.forEach(b => b.disabled = true);
+  const fb = document.getElementById('fdFeedback');
+  const idx = opts.findIndex(o => o.text === chosen.text);
+  buttons[idx].classList.add(chosen.correct ? 'correct' : 'wrong');
+  fb.textContent = chosen.feedback;
+  fb.className = 'feedback show ' + (chosen.correct ? 'right' : 'wrong');
+  if (chosen.correct) {
+    const contBtn = document.createElement('button');
+    contBtn.className = 'btn';
+    contBtn.textContent = (fdIndex < fdScenarios.length - 1) ? 'Continue' : 'Finish';
+    contBtn.onclick = () => {
+      if (fdIndex < fdScenarios.length - 1) {
+        fdIndex++;
+        renderFD();
+      } else {
+        document.getElementById('fdNextPage').disabled = false;
+        document.getElementById('fdContainer').innerHTML = '<div class="card"><h3>All three complete.</h3><p>Nice work. Move on to see where these models converge.</p></div>';
+      }
+    };
+    fb.parentNode.insertBefore(contBtn, fb.nextSibling);
+  } else {
+    const retryBtn = document.createElement('button');
+    retryBtn.className = 'btn secondary';
+    retryBtn.textContent = 'Try Again';
+    retryBtn.onclick = () => {
+      buttons.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); });
+      fb.className = 'feedback';
+      retryBtn.remove();
+    };
+    fb.parentNode.insertBefore(retryBtn, fb.nextSibling);
+  }
+}
+renderFD();
+
+/* ============ PAGE 4: CONVERGENCE GENERATION SELECTORS ============ */
+function updateConvText() {
+  const bossGen = document.getElementById('convBossGen').value;
+  const selfGen = document.getElementById('convSelfGen').value;
+  const label = document.getElementById('convQ2Label');
+  if (!bossGen || !selfGen) {
+    label.textContent = 'Select both generations above to answer this question.';
+    return;
+  }
+  const bossLabel = GEN_LABELS[bossGen];
+  const selfLabel = GEN_LABELS[selfGen];
+  if (bossGen === selfGen) {
+    label.textContent = 'You are ' + selfLabel + ', and so is your boss. How would you show up as that kind of follower for a ' + bossLabel + ' boss specifically? What would you lean on, being close in age or outlook, and what would you still need to be intentional about?';
+  } else {
+    label.textContent = 'You are ' + selfLabel + ', and your boss is ' + bossLabel + '. How would you show up as that kind of follower for them specifically? What would you need to do differently than if your boss were your own generation?';
+  }
+}
+
+/* ============ PAGE 5: FIELD SCENARIO DATA ============ */
+const COT_MAJORS = [
+  "Agricultural Business and Production Technology","Aircraft Maintenance Technology","Automotive Collision Repair and Refinishing",
+  "Automotive Technology","Business Technology","Civil Engineering Technology","Computer Aided Design Drafting Technology",
+  "Computerized Machining Technology","Cosmetology","Diesel/On-Site Power Generation Technology","Early Childhood Care and Education",
+  "Emergency Medical Technician","Energy Systems Mechanical Engineering Technology","Energy Systems Nuclear Operations Technology",
+  "Industrial Automation Engineering Technology","Industrial Cybersecurity Engineering Technology","Semiconductor Manufacturing Technology",
+  "Health Information Technology","Health Occupations (Phlebotomy)","Information Technology Systems","Interactive Media Design",
+  "Law Enforcement","Medical Assisting","Occupational Therapy Assistant","Paralegal Studies","Pharmacy Technology",
+  "Physical Therapist Assistant","Practical Nursing","Registered Nursing","Respiratory Therapy",
+  "Robotics and Communications Systems Engineering Technology","Surveying and Geomatics Engineering Technology","Welding","Other"
+];
+
+const GEN_LABELS = { genx: "Gen X", millennial: "Millennial", genz: "Gen Z" };
+
+// Batch 1: custom scenarios for six majors across three generations.
+// Remaining majors use the generic fallback templates below until custom scenarios are added.
+const customScenarios = {
+  "Automotive Technology": {
+    genx: "Your shop foreman, Gen X, has been diagnosing engines by ear and instinct for twenty years and it works. He just told you to skip the diagnostic software on a routine job because \"it just slows things down.\" You were trained to always run the scan first.",
+    millennial: "Your Millennial service manager wants to pilot a new digital work-order system and asked the whole team, including you, to test it for a week and report back honestly, good or bad, before she rolls it out shop-wide.",
+    genz: "A Gen Z technician just got promoted to lead diagnostics tech because he's fastest with the new EV diagnostic tools. A couple of the older mechanics have been slow to bring him their tough cases, even though he's usually right."
+  },
+  "Registered Nursing": {
+    genx: "Your charge nurse, Gen X, expects you to handle your patient load independently and rarely checks in, trusting you to flag her only if something's actually wrong. You're a newer nurse and sometimes wish she'd check in more.",
+    millennial: "Your Millennial nurse manager holds a huddle before every shift asking for input on how to improve patient handoffs, and genuinely changes procedures based on what staff say.",
+    genz: "A Gen Z nurse just became charge nurse on your unit faster than usual because of strong clinical scores. Some senior staff have been slow to escalate concerns to her, unsure if she has the experience to handle them."
+  },
+  "Welding": {
+    genx: "Your Gen X shop lead runs a tight, no-nonsense floor. He assigns jobs with minimal explanation and expects you to figure out the rest, the way he had to when he came up.",
+    millennial: "Your Millennial supervisor wants to switch to a new bead-inspection process and has asked the crew, including you, to weigh in on it before it becomes official, saying she'd rather fix problems now than after it's shop policy.",
+    genz: "A Gen Z welder was just made lead on the new automated cell because of how quickly she learned the robotic welding system. A couple of veteran welders have been reluctant to ask her for help troubleshooting it."
+  },
+  "Information Technology Systems": {
+    genx: "Your Gen X IT director doesn't like being second-guessed on infrastructure decisions and expects you to implement his call without much explanation, trusting that experience should settle the question.",
+    millennial: "Your Millennial team lead is rolling out a new ticketing system and has scheduled a working session specifically to hear pushback and suggestions from the team, including you, before it goes live.",
+    genz: "A Gen Z systems admin was promoted quickly after catching a security gap nobody else noticed. Some longtime staff have been slow to loop her into bigger infrastructure decisions."
+  },
+  "Early Childhood Care and Education": {
+    genx: "Your Gen X center director runs things the way she always has and expects new hires like you to observe and adapt rather than suggest changes to established routines.",
+    millennial: "Your Millennial lead teacher wants to redesign the classroom's daily schedule and has asked every teacher on the team, including you, to submit ideas before she finalizes anything.",
+    genz: "A Gen Z assistant teacher was just given more responsibility after parents specifically praised how she handled a difficult pickup situation. A few coworkers have been slow to treat her as anything but the newest hire."
+  },
+  "Law Enforcement": {
+    genx: "Your Gen X training officer expects recruits to earn trust through performance, not conversation, and rarely explains the reasoning behind a call in the field.",
+    millennial: "Your Millennial sergeant holds regular debriefs after shift specifically to hear what's working and what isn't from the whole unit, including newer officers like you.",
+    genz: "A Gen Z officer was fast-tracked to a specialized unit after excelling in the department's new digital forensics training. Some veteran officers have been slow to bring her into major cases."
+  }
+};
+
+const genericTemplates = {
+  genx: "Your {major} supervisor, a Gen X veteran of the field, has run things her way for over a decade and gets real results. She's just handed you a task with minimal instructions and walked off, saying \"you'll figure it out.\" You have questions, but you sense she'd see that as you not being ready for the job.",
+  millennial: "Your {major} supervisor, a Millennial, wants your input before finalizing a new procedure that will affect your daily workload. He's asked the team to weigh in during tomorrow's meeting, but you strongly disagree with the direction he's leaning, and you know he genuinely wants honest feedback, not just agreement.",
+  genz: "Your {major} team just got a new Gen Z shift lead, promoted quickly because of how fast she picked up the newest software the department uses. Some longtime coworkers are annoyed at taking direction from someone so new to the field, and she's aware of the tension."
+};
+
+const majorSelect = document.getElementById('majorSelect');
+majorSelect.innerHTML = '<option value="">Select your program...</option>' + COT_MAJORS.map(m => '<option value="' + m + '">' + m + '</option>').join('');
+
+function updateScenario() {
+  const major = document.getElementById('majorSelect').value;
+  const gen = document.getElementById('genSelect').value;
+  const out = document.getElementById('scenarioOut');
+  const fields = document.getElementById('scenarioFields');
+  if (!major || !gen) {
+    out.innerHTML = '';
+    fields.style.display = 'none';
+    return;
+  }
+  let text;
+  if (customScenarios[major] && customScenarios[major][gen]) {
+    text = customScenarios[major][gen];
+  } else {
+    text = genericTemplates[gen].replace('{major}', major);
+  }
+  out.innerHTML = '<div class="scenario-box"><span class="gen-tag">' + GEN_LABELS[gen] + ' Leader &middot; ' + major + '</span><p>' + text + '</p></div>';
+  fields.style.display = 'block';
+  window._currentScenarioText = text;
+}
+
+/* ============ PAGE 6: PDF DOWNLOAD ============ */
+function downloadPDF() {
+  const name = document.getElementById('studentName').value || 'Student';
+  document.getElementById('printName').textContent = name + ' — Leadership and Followership, Week 1';
+  const formatVal = document.getElementById('formatSelect').value;
+  const formatLabel = formatVal === 'online' ? 'Online Section — Solo Final Video'
+                     : formatVal === 'inperson' ? 'In-Person Section — In-Class Discussion'
+                     : 'Section format not selected';
+  document.getElementById('printFormat').textContent = formatLabel;
+  const major = document.getElementById('majorSelect').value || 'Not selected';
+  const gen = GEN_LABELS[document.getElementById('genSelect').value] || 'Not selected';
+  document.getElementById('printMajorGen').innerHTML = '<strong>Program:</strong> ' + major + ' &nbsp; <strong>Leader generation:</strong> ' + gen;
+  document.getElementById('printSelfGen').innerHTML = '<strong>Your generation:</strong> ' + (GEN_LABELS[document.getElementById('selfGenSelect').value] || 'Not selected');
+  document.getElementById('printScenario').textContent = window._currentScenarioText || 'No scenario generated.';
+  document.getElementById('printLeaderThoughts').textContent = document.getElementById('leaderThoughts').value || 'Not answered';
+  document.getElementById('printFollowerResponse').textContent = document.getElementById('followerResponse').value || 'Not answered';
+  document.getElementById('printConvBossGen').textContent = GEN_LABELS[document.getElementById('convBossGen').value] || 'Not selected';
+  document.getElementById('printConvSelfGen').textContent = GEN_LABELS[document.getElementById('convSelfGen').value] || 'Not selected';
+  document.getElementById('printConv1').textContent = document.getElementById('convQ1').value || 'Not answered';
+  document.getElementById('printConv2').textContent = document.getElementById('convQ2').value || 'Not answered';
+  document.getElementById('printPrep1').textContent = document.getElementById('prepQ1').value || 'Not answered';
+  document.getElementById('printPrep2').textContent = document.getElementById('prepQ2').value || 'Not answered';
+  document.getElementById('printPrep3').textContent = document.getElementById('prepQ3').value || 'Not answered';
+  document.getElementById('printSheet').style.display = 'block';
+  window.print();
+  setTimeout(() => { document.getElementById('printSheet').style.display = 'none'; }, 500);
+}
+</script>
+</body>
+</html>
